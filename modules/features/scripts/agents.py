@@ -646,19 +646,25 @@ def focus_window(row):
 
 
 def open_session(sid, cwd):
-    socks = sockets()
-    if not socks:
-        return False
+    # El kitty propio primero y después el resto, porque /tmp guarda sockets muertos de boots anteriores
+    own = os.environ.get("KITTY_LISTEN_ON", "").removeprefix("unix:")
+    socks = sorted(sockets(), key=lambda s: s != own)
     shell = os.environ.get("SHELL") or "/bin/sh"
     command = f"claude --resume {shlex.quote(sid)}; exec {shlex.quote(shell)} -l"
-    result = kitty(
-        socks[0],
-        "launch",
-        "--type=tab",
-        f"--cwd={cwd or HOME}",
-        shell, "-l", "-i", "-c", command,
-    )
-    return result.returncode == 0
+    for sock in socks:
+        try:
+            result = kitty(
+                sock,
+                "launch",
+                "--type=tab",
+                f"--cwd={cwd or HOME}",
+                shell, "-l", "-i", "-c", command,
+            )
+        except subprocess.TimeoutExpired:
+            continue
+        if result.returncode == 0:
+            return True
+    return False
 
 
 # ── rendering helpers ────────────────────────────────────────────────────────
