@@ -10,6 +10,7 @@
     ../../features/git.nix
     ../../features/cli-packages.nix
     ../../features/work-pkgs.nix
+    ../../features/twg.nix
     ../../features/claude.nix
     ../../features/orca-slicer.nix
 

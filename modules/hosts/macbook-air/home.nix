@@ -15,6 +15,7 @@
     ../../features/git.nix
     ../../features/cli-packages.nix
     ../../features/work-pkgs.nix
+    ../../features/twg.nix
     ../../features/orca-slicer.nix
 
     # Darwin-only home features

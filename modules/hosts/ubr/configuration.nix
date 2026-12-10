@@ -10,6 +10,7 @@
     ../../features-nixos/system/dolphin.nix
     ../../features-nixos/system/hyprland.nix
     ../../features-nixos/system/nvidia.nix
+    ../../features-nixos/system/ssh.nix
   ];
 
   boot = {

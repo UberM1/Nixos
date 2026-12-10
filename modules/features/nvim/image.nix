@@ -1,8 +1,19 @@
-# Inline image rendering via kitty's graphics protocol.
-#
-{lib, ...}: {
+{
+  lib,
+  pkgs,
+  ...
+}: {
   programs.nixvim.plugins.image = {
     enable = lib.mkDefault true;
+
+    package = pkgs.vimPlugins.image-nvim.overrideAttrs (old: {
+      postPatch =
+        (old.postPatch or "")
+        + ''
+          substituteInPlace lua/image/utils/magic.lua \
+            --replace-fail "return is_jpeg and format or nil" "return format"
+        '';
+    });
     settings = {
       backend = "kitty";
 
@@ -16,11 +27,6 @@
           only_render_image_at_cursor = false;
           filetypes = ["markdown" "quarto"];
 
-          # image.nvim already matches Obsidian's `![[name.png]]` embeds, but
-          # it resolves them relative to the note, and Obsidian stores the
-          # file in the vault's attachment folder instead. Fall back to that
-          # folder, read out of the vault's own settings so this keeps working
-          # if the setting changes or another vault uses a different one.
           resolve_image_path.__raw = ''
             (function()
               local attachment_dirs = {}
@@ -70,12 +76,6 @@
       max_width_window_percentage = 60;
       max_height_window_percentage = 50;
 
-      # Hide images that other floats (completion, notifications) overlap,
-      # otherwise kitty keeps drawing them over whatever is on top.
-      #
-      # editor_only_render_when_focused is deliberately left at its default of
-      # false: it gates rendering on FocusGained, and a window that never
-      # reports focus ends up never drawing anything at all.
       window_overlap_clear_enabled = true;
     };
   };

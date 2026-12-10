@@ -14,5 +14,6 @@
     gimp
     resources
     onlyoffice-desktopeditors
+    scilab-bin
   ];
 }
